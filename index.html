@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maize Guide</title>
+<style>
+  :root {
+    --soil: #241811;
+    --soil-panel: #382418;
+    --soil-panel-2: #4A3222;
+    --maize: #E8B23D;
+    --maize-dark: #C4922A;
+    --leaf: #5F9455;
+    --leaf-light: #82B476;
+    --leaf-dark: #3E6438;
+    --cream: #F6ECD9;
+    --cream-dim: #D8C9AC;
+    --warn: #D2633A;
+    --warn-dark: #9C4327;
+    --sky: #6FA3C4;
+    --white: #FFFDF8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--soil);
+    color: var(--cream);
+  }
+  #app {
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    padding-bottom: 84px;
+  }
+  header {
+    padding: 20px 20px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-mark {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--maize);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+  }
+  .brand-name {
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+  }
+  select#langSelect {
+    background: var(--soil-panel);
+    color: var(--cream);
+    border: 1px solid var(--soil-panel-2);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  main {
+    flex: 1;
+    padding: 4px 20px 20px;
+  }
+  .screen { display: none; animation: fadein 0.25s ease; }
+  .screen.active { display: block; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .hero-card {
+    background: linear-gradient(180deg, var(--leaf-dark), var(--soil-panel));
+    border-radius: 18px;
+    padding: 20px;
+    margin-bottom: 18px;
+  }
+  .hero-eyebrow { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--leaf-light); margin: 0 0 4px; }
+  .hero-title { font-size: 22px; font-weight: 800; margin: 0 0 10px; }
+  .hero-sub { font-size: 14px; color: var(--cream-dim); margin: 0; line-height: 1.5; }
+
+  .tile-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .tile {
+    background: var(--soil-panel);
+    border: none;
+    border-radius: 16px;
+    padding: 18px 14px;
+    color: var(--cream);
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-family: inherit;
+  }
+  .tile:active { transform: scale(0.97); }
+  .tile-icon { font-size: 26px; }
+  .tile-label { font-size: 15px; font-weight: 700; }
+  .tile-desc { font-size: 12px; color: var(--cream-dim); line-height: 1.4; }
+
+  .section-title { font-size: 16px; font-weight: 800; margin: 4px 0 12px; }
+
+  .history-row {
+    background: var(--soil-panel);
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .history-icon { font-size: 22px; width: 36px; text-align: center; }
+  .history-title { font-size: 14px; font-weight: 700; margin: 0; }
+  .history-date { font-size: 12px; color: var(--cream-dim); margin: 2px 0 0; }
+  .empty-note { color: var(--cream-dim); font-size: 14px; padding: 30px 10px; text-align: center; line-height: 1.6; }
+
+  nav.bottom {
+    position: fixed;
+    bottom: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 480px;
+    background: var(--soil-panel);
+    display: flex;
+    justify-content: space-around;
+    padding: 10px 6px calc(10px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--soil-panel-2);
+  }
+  .nav-btn {
+    background: none; border: none; color: var(--cream-dim);
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    font-size: 11px; font-weight: 600; font-family: inherit;
+    padding: 4px 10px; border-radius: 10px; cursor: pointer;
+  }
+  .nav-btn .nav-icon { font-size: 20px; }
+  .nav-btn.active { color: var(--maize); }
+
+  .btn-primary {
+    width: 100%;
+    background: var(--maize);
+    color: #2A1D08;
+    border: none;
+    border-radius: 12px;
+    padding: 15px;
+    font-size: 15px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-primary:disabled { opacity: 0.5; }
+  .btn-secondary {
+    width: 100%;
+    background: transparent;
+    color: var(--cream);
+    border: 1px solid var(--soil-panel-2);
+    border-radius: 12px;
+    padding: 13px;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    margin-top: 10px;
+  }
+  .back-link {
+    background: none; border: none; color: var(--cream-dim);
+    font-size: 14px; font-weight: 600; font-family: inherit;
+    cursor: pointer; padding: 6px 0 14px; display: flex; align-items: center; gap: 6px;
+  }
+
+  .upload-box {
+    border: 2px dashed var(--soil-panel-2);
+    border-radius: 16px;
+    padding: 30px 16px;
+    text-align: center;
+    margin-bottom: 16px;
+    cursor: pointer;
+  }
+  .upload-box img { max-width: 100%; max-height: 220px; border-radius: 10px; display: block; margin: 0 auto; }
+  .upload-icon { font-size: 34px; margin-bottom: 8px; }
+  .upload-text { font-size: 14px; color: var(--cream-dim); }
+  input[type=file] { display: none; }
+
+  .result-card {
+    background: var(--soil-panel);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 14px;
+  }
+  .result-card.healthy { border: 1px solid var(--leaf); }
+  .result-card.warn { border: 1px solid var(--warn); }
+  .result-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 4px 10px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+  }
+  .result-tag.healthy { background: var(--leaf-dark); color: var(--leaf-light); }
+  .result-tag.warn { background: var(--warn-dark); color: #F5C7B3; }
+  .result-name { font-size: 19px; font-weight: 800; margin: 0 0 8px; }
+  .result-block { margin-top: 12px; }
+  .result-block h4 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--maize); margin: 0 0 5px; font-weight: 800; }
+  .result-block p { font-size: 14px; line-height: 1.55; margin: 0; color: var(--cream); }
+
+  .listen-btn {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    background: var(--sky);
+    color: #0C2A3B;
+    border: none; border-radius: 12px; padding: 13px;
+    font-size: 14px; font-weight: 800; font-family: inherit;
+    cursor: pointer; width: 100%; margin-top: 4px;
+  }
+  .listen-btn.speaking { background: var(--maize); }
+
+  .loading-wrap { text-align: center; padding: 50px 20px; }
+  .spinner {
+    width: 44px; height: 44px; margin: 0 auto 18px;
+    border: 4px solid var(--soil-panel-2);
+    border-top-color: var(--maize);
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text { font-size: 14px; color: var(--cream-dim); }
+
+  .stage-track { position: relative; margin: 6px 0 20px; }
+  .stage-list { display: flex; flex-direction: column; gap: 0; }
+  .stage-item {
+    display: flex; align-items: flex-start; gap: 14px;
+    cursor: pointer; padding: 10px 0;
+  }
+  .stage-dot-col { display: flex; flex-direction: column; align-items: center; }
+  .stage-dot {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--soil-panel-2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; flex-shrink: 0;
+    border: 2px solid var(--soil-panel-2);
+  }
+  .stage-item.done .stage-dot { background: var(--leaf-dark); border-color: var(--leaf); }
+  .stage-item.current .stage-dot { background: var(--maize); border-color: var(--maize); }
+  .stage-line { width: 2px; flex: 1; background: var(--soil-panel-2); min-height: 18px; }
+  .stage-item.done .stage-line { background: var(--leaf); }
+  .stage-body { flex: 1; padding-top: 3px; }
+  .stage-name { font-size: 15px; font-weight: 700; margin: 0; }
+  .stage-item.current .stage-name { color: var(--maize); }
+  .stage-hint { font-size: 12px; color: var(--cream-dim); margin: 2px 0 0; }
+
+  .tip-card {
+    background: var(--soil-panel);
+    border-radius: 16px;
+    padding: 18px;
+    margin-top: 4px;
+  }
+  .tip-card h3 { font-size: 15px; margin: 0 0 8px; font-weight: 800; }
+  .tip-card p { font-size: 14px; line-height: 1.6; margin: 0 0 14px; color: var(--cream); }
+
+  .maize-svg-wrap { text-align: center; margin: 6px 0 20px; }
+
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">
+      <div class="brand-mark">🌽</div>
+      <div class="brand-name" id="appNameLabel">Maize Guide</div>
+    </div>
+    <select id="langSelect">
+      <option value="en">English</option>
+      <option value="am">አማርኛ</option>
+      <option value="om">Afaan Oromoo</option>
+    </select>
+  </header>
+
+  <main>
+
+    <!-- HOME -->
+    <section class="screen active" id="screen-home">
+      <div class="hero-card">
+        <p class="hero-eyebrow" id="heroEyebrow">Your farm</p>
+        <p class="hero-title" id="heroTitle">Welcome, farmer</p>
+        <p class="hero-sub" id="heroSub">Check your crop, track its growth, and hear farming tips in your language.</p>
+      </div>
+      <div class="tile-grid">
+        <button class="tile" onclick="goTo('scan')">
+          <div class="tile-icon">📷</div>
+          <div class="tile-label" id="tileScanLabel">Check my crop</div>
+          <div class="tile-desc" id="tileScanDesc">Photograph a leaf for disease check</div>
+        </button>
+        <button class="tile" onclick="goTo('farm')">
+          <div class="tile-icon">🌱</div>
+          <div class="tile-label" id="tileFarmLabel">Growth stage</div>
+          <div class="tile-desc" id="tileFarmDesc">Track and get stage tips</div>
+        </button>
+      </div>
+      <p class="section-title" id="recentLabel">Recent checks</p>
+      <div id="homeHistoryList"></div>
+    </section>
+
+    <!-- SCAN -->
+    <section class="screen" id="screen-scan">
+      <button class="back-link" onclick="goTo('home')">← <span id="backLabel1">Back</span></button>
+      <p class="section-title" id="scanHeading">Check your maize</p>
+      <div class="upload-box" id="uploadBox" onclick="document.getElementById('fileInput').click()">
+        <div id="uploadInner">
+          <div class="upload-icon">📷</div>
+          <div class="upload-text" id="uploadText">Tap to take or choose a photo of the leaf</div>
+        </div>
+      </div>
+      <input type="file" id="fileInput" accept="image/*" capture="environment">
+      <button class="btn-primary" id="diagnoseBtn" disabled onclick="runDiagnosis()">Diagnose</button>
+      <div id="scanResultArea"></div>
+    </section>
+
+    <!-- LOADING -->
+    <section class="screen" id="screen-loading">
+      <div class="loading-wrap">
+        <div class="spinner"></div>
+        <p class="loading-text" id="loadingText">Looking at your crop...</p>
+      </div>
+    </section>
+
+    <!-- FARM -->
+    <section class="screen" id="screen-farm">
+      <button class="back-link" onclick="goTo('home')">← <span id="backLabel2">Back</span></button>
+      <p class="section-title" id="farmHeading">Growth stage tracker</p>
+      <div class="maize-svg-wrap" id="maizeSvgWrap"></div>
+      <div class="stage-track"><div class="stage-list" id="stageList"></div></div>
+      <div class="tip-card">
+        <h3 id="tipHeading">Tip for this stage</h3>
+        <p id="tipBody">Select a stage above to see guidance.</p>
+        <button class="listen-btn" id="tipListenBtn" onclick="speakText(document.getElementById('tipBody').innerText, 'tipListenBtn')">
+          <span>🔊</span><span id="listenLabel3">Listen</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="bottom">
+    <button class="nav-btn active" data-nav="home" onclick="goTo('home')">
+      <span class="nav-icon">🏠</span><span id="navHome">Home</span>
+    </button>
+    <button class="nav-btn" data-nav="scan" onclick="goTo('scan')">
+      <span class="nav-icon">📷</span><span id="navScan">Scan</span>
+    </button>
+    <button class="nav-btn" data-nav="farm" onclick="goTo('farm')">
+      <span class="nav-icon">🌱</span><span id="navFarm">Farm</span>
+    </button>
+  </nav>
+</div>
+
+<script>
+/* ---------- Language dictionary ---------- */
+const DICT = {
+  en: {
+    appName: "Maize Guide",
+    heroEyebrow: "Your farm",
+    heroTitle: "Welcome, farmer",
+    heroSub: "Check your crop, track its growth, and hear farming tips in your language.",
+    tileScanLabel: "Check my crop", tileScanDesc: "Photograph a leaf for disease check",
+    tileFarmLabel: "Growth stage", tileFarmDesc: "Track and get stage tips",
+    recentLabel: "Recent checks",
+    scanHeading: "Check your maize",
+    uploadText: "Tap to take or choose a photo of the leaf",
+    diagnoseBtn: "Diagnose",
+    loadingText: "Looking at your crop...",
+    farmHeading: "Growth stage tracker",
+    tipHeading: "Tip for this stage",
+    tipDefault: "Select a stage above to see guidance.",
+    listenLabel: "Listen",
+    navHome: "Home", navScan: "Scan", navFarm: "Farm",
+    backLabel: "Back",
+    emptyHistory: "No checks yet. Scan a leaf to get started.",
+    healthyTag: "Looks healthy",
+    issueTag: "Issue found",
+    diagnosisLabel: "What we found",
+    symptomsLabel: "Signs on the plant",
+    actionLabel: "What to do",
+    disclaimer: "This is AI-assisted guidance. For serious or spreading problems, also check with your local extension worker.",
+    diagnosedOn: "Checked",
+    stages: [
+      { name: "Planting", hint: "Day 0", tip: "Plant seeds 3-5 cm deep, spaced about 25 cm apart in rows 75 cm apart. Make sure the soil is moist but not waterlogged before planting." },
+      { name: "Germination", hint: "Day 5-10", tip: "Seedlings emerge from the soil. Keep the field weed-free and watch for cutworms or birds that can damage young shoots." },
+      { name: "Vegetative growth", hint: "Week 3-8", tip: "The stalk and leaves grow quickly. Apply nitrogen fertilizer if available, and check leaves regularly for early signs of disease or fall armyworm." },
+      { name: "Tasseling and flowering", hint: "Week 9-10", tip: "The tassel appears at the top and silks emerge from the ear. Avoid water stress during this stage, as it strongly affects how many kernels will form." },
+      { name: "Grain filling", hint: "Week 11-14", tip: "Kernels fill with starch and grow heavy. Continue to watch for stalk borers and leaf diseases, since damage now directly reduces yield." },
+      { name: "Maturity and harvest", hint: "Week 15+", tip: "Kernels harden and husks turn brown/dry. Harvest promptly and dry the grain well to avoid mold and storage pests like the maize weevil." }
+    ]
+  },
+  am: {
+    appName: "የበቆሎ መመሪያ",
+    heroEyebrow: "የእርስዎ እርሻ",
+    heroTitle: "እንኳን በደህና መጡ",
+    heroSub: "ሰብልዎን ይመርምሩ፣ እድገቱን ይከታተሉ፣ እና ምክሮችን በቋንቋዎ ያዳምጡ።",
+    tileScanLabel: "ሰብሌን ይመርምሩ", tileScanDesc: "ለበሽታ ምርመራ የቅጠል ፎቶ ያንሱ",
+    tileFarmLabel: "የእድገት ደረጃ", tileFarmDesc: "ደረጃውን ይከታተሉና ምክር ያግኙ",
+    recentLabel: "የቅርብ ጊዜ ምርመራዎች",
+    scanHeading: "በቆሎዎን ይመርምሩ",
+    uploadText: "የቅጠሉን ፎቶ ለማንሳት ወይም ለመምረጥ ይንኩ",
+    diagnoseBtn: "መርምር",
+    loadingText: "ሰብልዎን በመመልከት ላይ...",
+    farmHeading: "የእድገት ደረጃ መከታተያ",
+    tipHeading: "ለዚህ ደረጃ ምክር",
+    tipDefault: "ምክር ለማየት ከላይ ደረጃ ይምረጡ።",
+    listenLabel: "ያዳምጡ",
+    navHome: "መነሻ", navScan: "ምረምራ", navFarm: "እርሻ",
+    backLabel: "ተመለስ",
+    emptyHistory: "እስካሁን ምርመራ የለም። ለመጀመር ቅጠል ይመርምሩ።",
+    healthyTag: "ጤናማ ይመስላል",
+    issueTag: "ችግር ተገኝቷል",
+    diagnosisLabel: "ያገኘነው",
+    symptomsLabel: "በተክሉ ላይ ያሉ ምልክቶች",
+    actionLabel: "ማድረግ ያለብዎት",
+    disclaimer: "ይህ በ AI የታገዘ ምክር ነው። ለከባድ ወይም ለሚስፋፉ ችግሮች የአካባቢዎን የግብርና ባለሙያ ያማክሩ።",
+    diagnosedOn: "ተመርምሯል",
+    stages: [
+      { name: "መትከል", hint: "ቀን 0", tip: "ዘሮችን 3-5 ሴ.ሜ ጥልቀት፣ በ25 ሴ.ሜ ርቀት፣ ረድፎች በ75 ሴ.ሜ ርቀት ይትከሉ። አፈሩ እርጥብ ግን ውሃ የተጨማለቀ እንዳይሆን ያረጋግጡ።" },
+      { name: "መብቀል", hint: "ቀን 5-10", tip: "ችግኞች ከአፈር ውስጥ ይወጣሉ። እርሻውን ከአረም ነፃ ያድርጉት እና ወጣት ችግኞችን ሊጎዱ የሚችሉ ትል እና ወፎችን ይጠንቀቁ።" },
+      { name: "የቅጠል እድገት", hint: "ሳምንት 3-8", tip: "ግንዱና ቅጠሎቹ በፍጥነት ያድጋሉ። ካለ የናይትሮጅን ማዳበሪያ ይጠቀሙ፣ እና ቅጠሎችን ለበሽታ ወይም ለበቆሎ ትል ምልክት አዘውትረው ይመልከቱ።" },
+      { name: "አበባ ማውጣት", hint: "ሳምንት 9-10", tip: "የላይኛው አበባ ይወጣል፣ ከበቆሎውም ፀጉር ይታያል። በዚህ ደረጃ ውሃ እጥረት እንዳይኖር ያድርጉ፣ ምክንያቱም የፍሬውን ብዛት በጣም ይነካል።" },
+      { name: "የፍሬ መሙላት", hint: "ሳምንት 11-14", tip: "እህሎቹ በስታርች ይሞላሉ እና ይከብዳሉ። ጉዳት አሁን ምርትን በቀጥታ ስለሚቀንስ ግንድ ቆራጭ ትልና የቅጠል በሽታዎችን መከታተልዎን ይቀጥሉ።" },
+      { name: "መብሰል እና መሰብሰብ", hint: "ሳምንት 15+", tip: "እህሎቹ ይጠነክራሉ፣ ገለባውም ቡናማ/ደረቅ ይሆናል። በፍጥነት ይሰብስቡ እና ሻጋታና እንደ በቆሎ ጥንዚዛ ያሉ የመጋዘን ተባዮችን ለማስወገድ እህሉን በደንብ ያድርቁ።" }
+    ]
+  },
+  om: {
+    appName: "Qajeelfama Boqqolloo",
+    heroEyebrow: "Qonna keessan",
+    heroTitle: "Baga nagaan dhuftan",
+    heroSub: "Midhaan keessan sakattaʼaa, guddina isaa hordofaa, gorsawwanis afaan keessaniin dhaggeeffadhaa.",
+    tileScanLabel: "Midhaan koo sakattaʼi", tileScanDesc: "Suuraa baala fudhachuun dhukkuba ilaali",
+    tileFarmLabel: "Sadarkaa guddinaa", tileFarmDesc: "Sadarkaa hordofuu fi gorsa argachuu",
+    recentLabel: "Sakattaʼiinsa dhiyoo",
+    scanHeading: "Boqqolloo keessan sakattaʼaa",
+    uploadText: "Suuraa baalaa fudhachuuf ykn filachuuf tuqaa",
+    diagnoseBtn: "Sakattaʼi",
+    loadingText: "Midhaan keessan ilaalaa jirra...",
+    farmHeading: "Hordoffii sadarkaa guddinaa",
+    tipHeading: "Gorsa sadarkaa kanaaf",
+    tipDefault: "Gorsa argachuuf sadarkaa gubbatti filadhaa.",
+    listenLabel: "Dhaggeeffadhu",
+    navHome: "Mana", navScan: "Sakattaa", navFarm: "Qonna",
+    backLabel: "Deebiʼi",
+    emptyHistory: "Hanga ammaatti sakattaʼiinsi hin jiru. Jalqabuuf baala sakattaʼaa.",
+    healthyTag: "Fayyaa qaba fakkaata",
+    issueTag: "Rakkoon argameera",
+    diagnosisLabel: "Waan argine",
+    symptomsLabel: "Mallattoolee biqiltuu irratti",
+    actionLabel: "Wanti gochuu qabdan",
+    disclaimer: "Kun gorsa AI-n deeggarame dha. Rakkoo cimaa ykn babal'aa ta'eef, ogeessa qonnaa naannoo keessanii mari'isaa.",
+    diagnosedOn: "Guyyaa sakattaʼame",
+    stages: [
+      { name: "Facaasuu", hint: "Guyyaa 0", tip: "Sanyii cm 3-5 gad fageenya qabu, fageenya cm 25 gidduu, sararri gidduu isaa cm 75 ta'een facaasaa. Dachiin jiisa ta'uu isaa mirkaneessaa, ta'us bishaan hin qabaatin." },
+      { name: "Biqiluu", hint: "Guyyaa 5-10", tip: "Biqiltuun lafa keessaa ni bahu. Lafa qonnaa marga irraa bilisa taasisaa, akkasumas raafuu fi allaattii biqiltoota dargaggeeyyii miidhan eeggadhaa." },
+      { name: "Guddina baalaa", hint: "Torban 3-8", tip: "Mudaa fi baalli dafanii guddatu. Yoo jiraate xurriifii naayitiroojinii itti fayyadamaa, baalas yeroo yerootti dhukkubaaf ykn raafuu boqqolloof ilaalaa." },
+      { name: "Daraaraa", hint: "Torban 9-10", tip: "Daraaraan gubbaa ni mul'ata, rifeensis boqqolloo irraa ni bahu. Sadarkaa kanatti hir'ina bishaanii hin dhaqqabsiisinaa, sababiin isaas baay'ina midhaanii akka malee dhiibbaa waan qabuuf." },
+      { name: "Guuttachuu midhaanii", hint: "Torban 11-14", tip: "Midhaanni istaarchiin guutamee ni ulfaata. Miidhaan yeroo ammaa kanatti oomisha hir'isa waan ta'eef, raafuu mudaa fi dhukkuba baalaa hordofuu itti fufaa." },
+      { name: "Bilchaachuu fi haammachuu", hint: "Torban 15+", tip: "Midhaanni ni jabaata, qananis magaala/goggogaa ta'a. Dafaa haammadhaa, sanyiis akka gogaan hin argamnee fi ilbiisota kuusaa akka raafuu boqqolloo irraa oolchuuf sirriitti gogsaa." }
+    ]
+  }
+};
+
+let currentLang = 'en';
+let currentScreen = 'home';
+let currentStage = null;
+let uploadedImageBase64 = null;
+let uploadedImageMediaType = null;
+let lastResult = null;
+
+/* ---------- Storage helpers ---------- */
+async function loadHistory() {
+  try {
+    const res = await window.storage.get('scan-history', false);
+    return res && res.value ? JSON.parse(res.value) : [];
+  } catch (e) {
+    return [];
+  }
+}
+async function saveHistory(list) {
+  try {
+    await window.storage.set('scan-history', JSON.stringify(list), false);
+  } catch (e) { console.error('storage save failed', e); }
+}
+async function loadFarmProfile() {
+  try {
+    const res = await window.storage.get('farm-profile', false);
+    return res && res.value ? JSON.parse(res.value) : { stageIndex: 0 };
+  } catch (e) {
+    return { stageIndex: 0 };
+  }
+}
+async function saveFarmProfile(profile) {
+  try {
+    await window.storage.set('farm-profile', JSON.stringify(profile), false);
+  } catch (e) { console.error('storage save failed', e); }
+}
+
+/* ---------- i18n render ---------- */
+function applyLang() {
+  const d = DICT[currentLang];
+  document.getElementById('appNameLabel').textContent = d.appName;
+  document.getElementById('heroEyebrow').textContent = d.heroEyebrow;
+  document.getElementById('heroTitle').textContent = d.heroTitle;
+  document.getElementById('heroSub').textContent = d.heroSub;
+  document.getElementById('tileScanLabel').textContent = d.tileScanLabel;
+  document.getElementById('tileScanDesc').textContent = d.tileScanDesc;
+  document.getElementById('tileFarmLabel').textContent = d.tileFarmLabel;
+  document.getElementById('tileFarmDesc').textContent = d.tileFarmDesc;
+  document.getElementById('recentLabel').textContent = d.recentLabel;
+  document.getElementById('scanHeading').textContent = d.scanHeading;
+  document.getElementById('uploadText').textContent = d.uploadText;
+  document.getElementById('diagnoseBtn').textContent = d.diagnoseBtn;
+  document.getElementById('loadingText').textContent = d.loadingText;
+  document.getElementById('farmHeading').textContent = d.farmHeading;
+  document.getElementById('tipHeading').textContent = d.tipHeading;
+  document.getElementById('navHome').textContent = d.navHome;
+  document.getElementById('navScan').textContent = d.navScan;
+  document.getElementById('navFarm').textContent = d.navFarm;
+  document.getElementById('backLabel1').textContent = d.backLabel;
+  document.getElementById('backLabel2').textContent = d.backLabel;
+  document.getElementById('listenLabel3').textContent = d.listenLabel;
+  if (!lastResult) {
+    document.getElementById('tipBody').textContent = d.tipDefault;
+  }
+  renderStages();
+  renderHistory();
+  renderMaizeSvg();
+}
+
+document.getElementById('langSelect').addEventListener('change', (e) => {
+  currentLang = e.target.value;
+  applyLang();
+});
+
+/* ---------- Navigation ---------- */
+function goTo(screen) {
+  currentScreen = screen;
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + screen).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  const navBtn = document.querySelector('.nav-btn[data-nav="' + screen + '"]');
+  if (navBtn) navBtn.classList.add('active');
+  window.speechSynthesis.cancel();
+}
+
+/* ---------- Home history preview ---------- */
+async function renderHistory() {
+  const list = await loadHistory();
+  const d = DICT[currentLang];
+  const container = document.getElementById('homeHistoryList');
+  if (!list.length) {
+    container.innerHTML = '<div class="empty-note">' + d.emptyHistory + '</div>';
+    return;
+  }
+  container.innerHTML = list.slice(0, 5).map(item => {
+    const icon = item.isHealthy ? '✅' : '⚠️';
+    return '<div class="history-row"><div class="history-icon">' + icon + '</div><div><p class="history-title">' + escapeHtml(item.diseaseName) + '</p><p class="history-date">' + escapeHtml(item.dateStr) + '</p></div></div>';
+  }).join('');
+}
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str || '';
+  return div.innerHTML;
+}
+
+/* ---------- Image upload ---------- */
+document.getElementById('fileInput').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  uploadedImageMediaType = file.type || 'image/jpeg';
+  const reader = new FileReader();
+  reader.onload = () => {
+    const dataUrl = reader.result;
+    uploadedImageBase64 = dataUrl.split(',')[1];
+    document.getElementById('uploadInner').innerHTML = '<img src="' + dataUrl + '" alt="Uploaded leaf photo">';
+    document.getElementById('diagnoseBtn').disabled = false;
+  };
+  reader.readAsDataURL(file);
+});
+
+/* ---------- Diagnosis via Claude API ---------- */
+async function runDiagnosis() {
+  if (!uploadedImageBase64) return;
+  goTo2('screen-loading');
+  try {
+    const langNote = currentLang === 'am' ? 'Amharic' : currentLang === 'om' ? 'Afaan Oromo' : 'English';
+    const systemPrompt = 'You are an agricultural expert specializing in maize (corn) diseases and pests common in Ethiopia, including maize lethal necrosis, gray leaf spot, turcicum leaf blight, common rust, maize streak virus, and fall armyworm. Look at the photo of a maize plant/leaf provided. Respond ONLY with a JSON object, no markdown fences, no preamble, with these exact fields: {"is_healthy": boolean, "disease_name": string (short name, or "Healthy crop" if healthy), "symptoms": string (2-3 sentences describing what you see in the photo), "recommended_action": string (2-4 sentences with practical, low-cost first steps a smallholder farmer can take, mentioning both organic/cultural options and chemical options where relevant), "confidence_note": string (one short sentence noting this is a visual AI estimate, not a lab-confirmed diagnosis)}. Write all text fields in simple, plain ' + langNote + ' suitable for reading aloud to a farmer with limited literacy. Keep sentences short.';
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1000,
+        system: systemPrompt,
+        messages: [
+          {
+            role: 'user',
+            content: [
+              { type: 'image', source: { type: 'base64', media_type: uploadedImageMediaType, data: uploadedImageBase64 } },
+              { type: 'text', text: 'Diagnose this maize plant photo.' }
+            ]
+          }
+        ]
+      })
+    });
+    const data = await response.json();
+    const textBlock = (data.content || []).map(b => b.text || '').join('\n').trim();
+    const cleaned = textBlock.replace(/```json/g, '').replace(/```/g, '').trim();
+    const parsed = JSON.parse(cleaned);
+    lastResult = parsed;
+    await recordHistory(parsed);
+    renderResult(parsed);
+  } catch (err) {
+    console.error(err);
+    renderError();
+  }
+}
+
+function goTo2(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+}
+
+async function recordHistory(result) {
+  const list = await loadHistory();
+  list.unshift({
+    diseaseName: result.disease_name,
+    isHealthy: !!result.is_healthy,
+    dateStr: new Date().toLocaleDateString(),
+    result: result
+  });
+  await saveHistory(list.slice(0, 30));
+}
+
+function renderResult(result) {
+  goTo2('screen-scan');
+  const d = DICT[currentLang];
+  const cls = result.is_healthy ? 'healthy' : 'warn';
+  const tag = result.is_healthy ? d.healthyTag : d.issueTag;
+  const html =
+    '<div class="result-card ' + cls + '">' +
+      '<span class="result-tag ' + cls + '">' + escapeHtml(tag) + '</span>' +
+      '<p class="result-name">' + escapeHtml(result.disease_name) + '</p>' +
+      '<div class="result-block"><h4>' + escapeHtml(d.symptomsLabel) + '</h4><p>' + escapeHtml(result.symptoms) + '</p></div>' +
+      '<div class="result-block"><h4>' + escapeHtml(d.actionLabel) + '</h4><p>' + escapeHtml(result.recommended_action) + '</p></div>' +
+      '<button class="listen-btn" id="resultListenBtn" onclick="speakResult()"><span>🔊</span><span>' + escapeHtml(d.listenLabel) + '</span></button>' +
+      '<p style="font-size:12px;color:var(--cream-dim);margin-top:12px;line-height:1.5;">' + escapeHtml(result.confidence_note || '') + ' ' + escapeHtml(d.disclaimer) + '</p>' +
+    '</div>' +
+    '<button class="btn-secondary" onclick="resetScan()">' + escapeHtml(d.scanHeading) + '</button>';
+  document.getElementById('scanResultArea').innerHTML = html;
+  renderHistory();
+}
+
+function speakResult() {
+  if (!lastResult) return;
+  const d = DICT[currentLang];
+  const text = lastResult.disease_name + '. ' + lastResult.symptoms + ' ' + lastResult.recommended_action;
+  speakText(text, 'resultListenBtn');
+}
+
+function renderError() {
+  goTo2('screen-scan');
+  document.getElementById('scanResultArea').innerHTML =
+    '<div class="result-card warn"><p class="result-name">Could not check the photo</p><p style="font-size:14px;color:var(--cream-dim);">Please try again with a clearer photo of the leaf.</p></div>' +
+    '<button class="btn-secondary" onclick="resetScan()">Try again</button>';
+}
+
+function resetScan() {
+  uploadedImageBase64 = null;
+  lastResult = null;
+  document.getElementById('uploadInner').innerHTML = '<div class="upload-icon">📷</div><div class="upload-text" id="uploadText">' + DICT[currentLang].uploadText + '</div>';
+  document.getElementById('diagnoseBtn').disabled = true;
+  document.getElementById('scanResultArea').innerHTML = '';
+}
+
+/* ---------- Growth stage tracker ---------- */
+function renderStages() {
+  const d = DICT[currentLang];
+  const list = document.getElementById('stageList');
+  list.innerHTML = d.stages.map((s, i) => {
+    let stateClass = '';
+    if (currentStage !== null) {
+      if (i < currentStage) stateClass = 'done';
+      else if (i === currentStage) stateClass = 'current';
+    }
+    const isLast = i === d.stages.length - 1;
+    return (
+      '<div class="stage-item ' + stateClass + '" onclick="selectStage(' + i + ')">' +
+        '<div class="stage-dot-col"><div class="stage-dot">' + (stateClass === 'done' ? '✓' : (i + 1)) + '</div>' + (isLast ? '' : '<div class="stage-line"></div>') + '</div>' +
+        '<div class="stage-body"><p class="stage-name">' + escapeHtml(s.name) + '</p><p class="stage-hint">' + escapeHtml(s.hint) + '</p></div>' +
+      '</div>'
+    );
+  }).join('');
+}
+
+async function selectStage(i) {
+  currentStage = i;
+  await saveFarmProfile({ stageIndex: i });
+  renderStages();
+  renderMaizeSvg();
+  const d = DICT[currentLang];
+  document.getElementById('tipHeading').textContent = d.tipHeading + ': ' + d.stages[i].name;
+  document.getElementById('tipBody').textContent = d.stages[i].tip;
+}
+
+function renderMaizeSvg() {
+  const total = 6;
+  const filled = currentStage === null ? 0 : currentStage + 1;
+  const leafColor = '#82B476';
+  const leafColorDim = '#4A3222';
+  const cobColor = filled >= 5 ? '#E8B23D' : 'none';
+  let leaves = '';
+  const leafPositions = [
+    { x: 60, y: 150, rot: -35 }, { x: 100, y: 150, rot: 35 },
+    { x: 55, y: 115, rot: -30 }, { x: 105, y: 115, rot: 30 },
+    { x: 58, y: 80, rot: -25 }, { x: 102, y: 80, rot: 25 }
+  ];
+  for (let i = 0; i < 6; i++) {
+    const active = i < Math.min(filled, 6);
+    const p = leafPositions[i];
+    leaves += '<ellipse cx="' + p.x + '" cy="' + p.y + '" rx="22" ry="8" transform="rotate(' + p.rot + ' ' + p.x + ' ' + p.y + ')" fill="' + (active ? leafColor : leafColorDim) + '" opacity="' + (active ? '1' : '0.5') + '"/>';
+  }
+  const tassel = filled >= 4 ? '<path d="M80 20 L80 45 M74 25 L74 42 M86 25 L86 42" stroke="#E8B23D" stroke-width="3" stroke-linecap="round"/>' : '';
+  const cob = filled >= 5 ? '<ellipse cx="95" cy="105" rx="8" ry="22" fill="#E8B23D"/>' : '';
+  const svg =
+    '<svg width="160" height="220" viewBox="0 0 160 220" xmlns="http://www.w3.org/2000/svg">' +
+      '<rect x="76" y="45" width="8" height="150" rx="4" fill="' + (filled > 0 ? '#5F9455' : '#4A3222') + '"/>' +
+      leaves + tassel + cob +
+    '</svg>';
+  document.getElementById('maizeSvgWrap').innerHTML = svg;
+}
+
+/* ---------- Audio (Web Speech API) ---------- */
+function pickVoice() {
+  const voices = window.speechSynthesis.getVoices();
+  const langMap = { en: 'en', am: 'am', om: 'om' };
+  const target = langMap[currentLang];
+  let voice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(target));
+  if (!voice) voice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+  return voice;
+}
+function speakText(text, btnId) {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  const voice = pickVoice();
+  if (voice) utter.voice = voice;
+  utter.rate = 0.92;
+  const btn = document.getElementById(btnId);
+  if (btn) btn.classList.add('speaking');
+  utter.onend = () => { if (btn) btn.classList.remove('speaking'); };
+  utter.onerror = () => { if (btn) btn.classList.remove('speaking'); };
+  window.speechSynthesis.speak(utter);
+}
+
+/* ---------- Init ---------- */
+async function init() {
+  const profile = await loadFarmProfile();
+  currentStage = typeof profile.stageIndex === 'number' ? profile.stageIndex : null;
+  if (window.speechSynthesis) {
+    window.speechSynthesis.onvoiceschanged = () => {};
+  }
+  applyLang();
+  if (currentStage !== null) {
+    const d = DICT[currentLang];
+    document.getElementById('tipHeading').textContent = d.tipHeading + ': ' + d.stages[currentStage].name;
+    document.getElementById('tipBody').textContent = d.stages[currentStage].tip;
+  }
+}
+init();
+</script>
+</body>
+</html>
